@@ -1,0 +1,664 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-content">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" media="(prefers-color-scheme:light)" content="#f4f6f3">
+  <meta name="theme-color" media="(prefers-color-scheme:dark)" content="#111b19">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Daily">
+  <meta name="referrer" content="no-referrer">
+  <title>Daily · Fitness &amp; Reflection</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect fill='%23096050' width='64' height='64' rx='16'/%3E%3Ccircle fill='%23ffcb74' cx='38' cy='25' r='11'/%3E%3Cpath fill='%23b2e7c5' d='M6 47Q25 17 58 44L58 49H6Z'/%3E%3Cpath fill='%236dba98' d='M19 49Q44 28 58 32V49Z'/%3E%3C/svg%3E">
+  <style>
+    :root {
+      color-scheme: light dark;
+      --page: #f4f6f3; --paper: #fff; --ink: #162f2b; --muted: #596f68; --quiet: #7a9089;
+      --line: #e7ece7; --accent: #0a6a57; --pill: #e0efe7; --pill-text: #185d4d;
+      --button: #086451; --button-text: white; --error: #a03324;
+      --sky: #e8f5ee; --weight: #124c40; --placeholder: #598175;
+      --food: #ad4a19; --food-bg: #ffeadc; --happy: #91620b; --happy-bg: #fff3cb;
+      --book: #6852a8; --book-bg: #efebff;
+      --shadow: 0 3px 14px #16352806, 0 1px 3px #16352807;
+      --gutter: clamp(16px, 4.6vw, 26px);
+      font: 16px/1.4 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-text-size-adjust: 100%;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #111b19; --paper: #1c2a27; --ink: #f3f8f6; --muted: #b1c6bf; --quiet: #92aba3;
+        --line: #30413c; --accent: #8addbf; --pill: #213d34; --pill-text: #a8ebce;
+        --button: #77d6b5; --button-text: #0a332b; --error: #ffac97;
+        --sky: #203e39; --weight: #ddfff2; --placeholder: #a0c3b7;
+        --food: #ffac82; --food-bg: #4a3328; --happy: #f5cb6b; --happy-bg: #453c23;
+        --book: #c5b2ff; --book-bg: #383449;
+        --shadow: 0 3px 14px #0001;
+      }
+      .landscape { filter: brightness(.72) saturate(.86); }
+      .landscape .sun { fill: #fffbd6; }
+    }
+    * { box-sizing: border-box; }
+    body { background: var(--page); color: var(--ink); margin: 0; }
+    main {
+      max-width: 580px; margin: auto;
+      padding: calc(env(safe-area-inset-top) + clamp(14px, 3vh, 36px))
+        max(16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));
+    }
+    button, input, textarea {
+      font: inherit; border: 0; color: inherit; margin: 0; padding: 0; background: none;
+      -webkit-tap-highlight-color: transparent; min-width: 0;
+    }
+    button, .day { cursor: pointer; touch-action: manipulation; }
+    button { display: inline-flex; align-items: center; justify-content: center; gap: 9px; }
+    button:active:not(:disabled) { opacity: .76; }
+    button:disabled { cursor: wait; }
+    button:focus-visible, .day:focus-within, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .icon { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8;
+      stroke-linecap: round; stroke-linejoin: round; flex: none; }
+    .sr-only { position: absolute; clip-path: inset(50%); width: 1px; height: 1px; overflow: hidden; white-space: nowrap; }
+    [hidden] { display: none !important; }
+    header, .section-heading, .dialog-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    header { margin: 0 -6px 18px 1px; }
+    .day { position: relative; display: flex; align-items: center; gap: 9px; min-height: 44px;
+      border-radius: 8px; font-size: 1.55rem; font-weight: 700; letter-spacing: -.045em; }
+    .day .calendar { color: var(--accent); width: 24px; height: 24px; }
+    .day .arrow { width: 17px; height: 17px; margin-left: -4px; color: var(--muted); }
+    .day input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    .day input::-webkit-calendar-picker-indicator { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; padding: 0; cursor: pointer; }
+    .day.past { font-size: 1.19rem; }
+    .average { margin-left: auto; background: var(--pill); color: var(--pill-text); padding: 8px 12px;
+      display: flex; align-items: center; gap: 5px; border-radius: 30px; font-size: .86rem; white-space: nowrap; }
+    .average .icon { width: 17px; height: 17px; margin-right: 2px; stroke-width: 2; }
+    .round { width: 44px; height: 44px; flex: none; border-radius: 50%; color: var(--muted); position: relative; }
+    .round.pending:after { content: ""; width: 7px; height: 7px; border: 2px solid var(--page); background: var(--accent);
+      border-radius: 50%; position: absolute; top: 6px; right: 7px; }
+    .panel { background: var(--paper); border-radius: 24px; box-shadow: var(--shadow); overflow: hidden; border: 1px solid var(--line); }
+    .weight {
+      display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 7px;
+      padding: 0 var(--gutter); background: var(--sky); height: clamp(136px, 36vw, 170px);
+      position: relative; color: var(--weight); cursor: text; isolation: isolate;
+    }
+    .landscape { height: 100%; width: 100%; position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+    .weight > .icon { width: 25px; height: 25px; margin-left: 3px; }
+    .reading { display: flex; align-items: baseline; gap: 8px; line-height: 1.1; }
+    .number { position: relative; font-size: clamp(42px, 13vw, 64px); font-weight: 650; letter-spacing: -.055em; }
+    .number input { position: absolute; inset: 0; width: 100%; height: 100%; outline: 0; border-radius: 0; letter-spacing: inherit; }
+    .number input::placeholder { color: var(--placeholder); opacity: 1; }
+    .number span { display: block; visibility: hidden; overflow: hidden; padding-right: .07em; min-width: 1ch; max-width: 5.25ch; white-space: pre; }
+    .weight:focus-within .number { box-shadow: 0 2px var(--accent); }
+    .unit { font-size: 1.23rem; font-weight: 550; }
+    .field { display: flex; align-items: center; gap: 14px; margin: 0 var(--gutter); cursor: text; min-height: 76px; padding: 12px 0; }
+    .field + .field { border-top: 1px solid var(--line); }
+    .bubble { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 50%; }
+    .food { color: var(--food); background: var(--food-bg); }
+    .happy { color: var(--happy); background: var(--happy-bg); }
+    .learn { color: var(--book); background: var(--book-bg); }
+    .writing { flex: 1; min-width: 0; display: grid; align-items: center; }
+    .writing textarea { grid-area: 1/1; width: 100%; outline: 0; line-height: 23px; height: 43px;
+      resize: none; padding: 18px 0 2px; max-height: 146px; overflow-y: auto; border-radius: 0; }
+    .caption { grid-area: 1/1; color: var(--muted); font-weight: 600; font-size: .79rem; align-self: start; pointer-events: none; }
+    textarea:placeholder-shown:not(:focus) + .caption { font-size: 1.05rem; color: var(--ink); align-self: center; letter-spacing: -.02em; }
+    .field > .icon { color: var(--quiet); width: 19px; height: 19px; }
+    .field:focus-within .writing { box-shadow: 0 2px 0 var(--accent); }
+    .field:focus-within .caption { color: var(--accent); }
+    .field:focus-within > .icon, .field:has(textarea:not(:placeholder-shown)) > .icon { visibility: hidden; }
+    .primary { width: 100%; min-height: 56px; border-radius: 17px; background: var(--button); color: var(--button-text);
+      font-size: 1.1rem; font-weight: 650; letter-spacing: -.01em; margin-top: 16px; box-shadow: var(--shadow); }
+    .primary .icon { stroke-width: 2.4; }
+    .primary:disabled { opacity: .82; }
+    .notice { color: var(--error); text-align: center; font-size: .9rem; margin: 12px 0 0; overflow-wrap: anywhere; }
+    .notice:empty { display: none; }
+    .section-heading { margin: 18px -5px 6px 3px; min-height: 44px; }
+    h2 { font-size: 1.2rem; letter-spacing: -.035em; margin: 0; }
+    #refresh .icon { width: 18px; height: 18px; }
+    #history { border-radius: 19px; }
+    .history-row, .empty { width: 100%; padding: 0 var(--gutter); min-height: 60px; font-size: .95rem; }
+    .history-row { display: grid; grid-template-columns: 1fr auto auto 16px; gap: 16px; text-align: left; }
+    .history-row:focus-visible, .empty:focus-visible { outline-offset: -3px; }
+    .history-row + .history-row { border-top: 1px solid var(--line); }
+    .history-row[aria-current] { background: color-mix(in srgb, var(--pill) 48%, var(--paper)); }
+    .history-row > :first-child { font-weight: 600; }
+    .history-row small { color: var(--muted); font-size: .83rem; }
+    .markers { display: flex; gap: 10px; }
+    .markers .icon, .history-row > .icon { width: 17px; height: 17px; background: none; }
+    .markers .blank { color: var(--quiet); opacity: .4; }
+    .history-row > .icon { color: var(--quiet); }
+    .empty { display: flex; align-items: center; justify-content: center; gap: 8px; color: var(--muted); margin: 0; }
+    button.empty { justify-content: flex-start; color: var(--accent); font-weight: 600; }
+    .empty .arrow { margin-left: auto; width: 18px; }
+    dialog { border: 1px solid var(--line); background: var(--paper); color: var(--ink); width: min(420px, calc(100% - 32px));
+      padding: 20px; border-radius: 22px; box-shadow: 0 16px 100px #10272030; }
+    dialog::backdrop { background: #0c211f66; }
+    .dialog-title { margin: -6px -10px 14px 0; }
+    dialog label { color: var(--muted); font-weight: 550; font-size: .9rem; }
+    #url { width: 100%; height: 50px; padding: 0 12px; margin-top: 6px; border: 1px solid var(--line);
+      background: var(--page); border-radius: 12px; color: var(--ink); font-weight: 400; font-size: 1rem; }
+    #disconnect { color: var(--muted); width: 100%; min-height: 44px; margin: 8px 0 -8px; }
+    @media (max-width: 400px) {
+      .average { font-size: .8rem; padding: 7px 10px; gap: 4px; }
+      .average .icon { display: none; }
+      .day { gap: 6px; font-size: 1.38rem; }
+      .day.past { font-size: 1.05rem; }
+      .day.past .calendar { display: none; }
+      .history-row { gap: 10px; font-size: .88rem; }
+      .markers { gap: 7px; }
+    }
+    @media (max-width: 350px) {
+      main { padding-inline: 12px; }
+      .day .calendar { display: none; }
+      .day.past { font-size: .93rem; }
+      .history-row { gap: 7px; padding-inline: 12px; }
+      .markers { gap: 5px; }
+      .markers .icon { width: 15px; }
+      header { gap: 4px; }
+    }
+    @media (max-height: 730px) {
+      main { padding-top: max(12px,env(safe-area-inset-top)); }
+      header { margin-bottom: 12px; }
+      .weight { height: clamp(124px, 33vw, 170px); }
+      .field { min-height: 66px; padding-block: 10px; }
+      .section-heading { margin-top: 12px; }
+    }
+    @media (hover: hover) {
+      .round:hover, .history-row:hover, button.empty:hover { background: var(--pill); }
+      .primary:hover { filter: brightness(1.06); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .primary { transition: background .2s, opacity .16s, transform .16s; }
+      .primary:active { transform: scale(.99); }
+      #refresh:disabled .icon { animation: spin 1s linear infinite; }
+      @keyframes spin { to { transform: rotate(360deg); } }
+    }
+  </style>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <defs>
+      <symbol viewBox="0 0 24 24" id="calendar"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18M7 14h2m-2 3h2m4-3h1"/></symbol>
+      <symbol viewBox="0 0 24 24" id="down"><path d="m6 9 6 6 6-6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="right"><path d="m9 6 6 6-6 6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="trend"><path d="m2 17 7-7 4 4 9-9m-7 0h7v7"/></symbol>
+      <symbol viewBox="0 0 24 24" id="gear"><path d="m9.5 4 .65-2h3.7l.65 2 2.5 1.44 2.1-.42 1.9 3.3-1.44 1.57v3.92l1.44 1.57-1.9 3.3-2.1-.42-2.5 1.44-.65 2.3h-3.7l-.65-2.3L7 18.26l-2.1.42L3 15.38l1.44-1.57V9.89L3 8.32l1.9-3.3L7 5.44Z"/><circle cx="12" cy="12" r="3.45"/></symbol>
+      <symbol viewBox="0 0 24 24" id="scale"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M6.6 8.4a8.6 8.6 0 0 1 10.8 0L15 12a5.4 5.4 0 0 0-6 0ZM12 10.8l1-2.4"/></symbol>
+      <symbol viewBox="0 0 24 24" id="food"><path d="M3 3v5a4 4 0 0 0 8 0V3M7 3v18M20 14h-4V9c0-3 1.6-5 4-6v18"/></symbol>
+      <symbol viewBox="0 0 24 24" id="happy"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.6 4.6 0 0 0 8 0M9 9.5v.6m6-.6v.6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="learn"><path d="M12 6C8.6 3.8 5.2 3.8 2 4.6v14c3.5-.9 6.6-.6 10 1.4 3.4-2 6.5-2.3 10-1.4v-14C18.7 3.8 15.6 3.8 12 6Zm0 0v14"/></symbol>
+      <symbol viewBox="0 0 24 24" id="plus"><path d="M5 12h14M12 5v14"/></symbol>
+      <symbol viewBox="0 0 24 24" id="check"><path d="m4 12 5 5L20 6"/></symbol>
+      <symbol viewBox="0 0 24 24" id="refresh-icon"><path d="M20 4v5h-5M4 20v-5h5M4 9a8.5 8.5 0 0 1 16-.5M20 15a8.5 8.5 0 0 1-16 .5"/></symbol>
+      <symbol viewBox="0 0 24 24" id="sheet"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M3 9h18M3 15h18m-11-6v12"/></symbol>
+      <symbol viewBox="0 0 24 24" id="close"><path d="m6 6 12 12M6 18 18 6"/></symbol>
+    </defs>
+  </svg>
+  <main>
+    <h1 class="sr-only">Daily fitness and reflection</h1>
+    <header>
+      <label class="day">
+        <svg class="icon calendar" aria-hidden="true"><use href="#calendar"/></svg>
+        <span id="day-name">Today</span>
+        <svg class="icon arrow" aria-hidden="true"><use href="#down"/></svg>
+        <input id="date" type="date" aria-label="Entry date" required>
+      </label>
+      <div class="average" aria-live="polite">
+        <svg class="icon" aria-hidden="true"><use href="#trend"/></svg>
+        <span>7d avg:</span> <strong id="avg">— kg</strong>
+      </div>
+      <button class="round" id="settings" aria-label="Settings" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#gear"/></svg>
+      </button>
+    </header>
+    <form id="tracker" autocomplete="off">
+      <div class="panel">
+        <label class="weight">
+          <svg class="landscape" aria-hidden="true" viewBox="0 0 440 165" preserveAspectRatio="xMaxYMax slice">
+            <defs>
+              <linearGradient id="haze">
+                <stop offset=".37" stop-color="white" stop-opacity="0"/><stop offset=".65" stop-color="white"/>
+              </linearGradient>
+              <mask id="fade"><rect width="440" height="165" fill="url(#haze)"/></mask>
+              <g id="pine"><path d="M-1 0v-12h2V0zM0-47-7-30l3-1-6 13 5-1-8 14Q0-8 13-5L5-19l5 1-6-13 3 1Z"/></g>
+            </defs>
+            <circle class="sun" cx="334" cy="66" r="26" fill="#ffca71"/>
+            <g fill="#fff" opacity=".72">
+              <path d="M233 59h54q-3-4-12-5c-3-12-21-15-26 0-10-1-13 1-16 5"/>
+              <path d="M362 47h45q-4-4-12-4c-5-11-16-10-21 0-6 0-9 1-12 4"/>
+            </g>
+            <g mask="url(#fade)">
+            <path d="M147 129Q193 110 236 93T305 80Q338 92 369 77T440 65v100H147Z" fill="#bfdecc"/>
+            <path d="M155 151Q219 120 243 111C300 89 339 109 375 97S418 88 440 83v82H155Z" fill="#88c3ac"/>
+            <path d="M227 154C271 137 326 105 363 95Q414 68 440 73v92H227Z" fill="#5ba58c"/>
+            <path d="M132 158Q188 144 212 130C269 100 327 120 354 127T440 151v14H132Z" fill="#aad7ac"/>
+            <path d="M440 102C387 97 357 112 326 131T234 165h206Z" fill="#3e8c74"/>
+            <path d="M329 119c-24 0-60 5-25 11s53 14-17 35h-42c126-30-19-30 36-42q17-4 48-4" fill="#ffedbd"/>
+            <g fill="#246e5b">
+              <use href="#pine" transform="translate(393 119) scale(.97 1.1)"/>
+              <use href="#pine" transform="translate(373 121) scale(.76 .85)"/>
+              <use href="#pine" transform="translate(423 102) scale(.72 .85)"/>
+            </g>
+            <path d="M440 105c-25 12-64 14-85 33q-13 12-49 27h134Z" fill="#256c5e"/>
+            <g fill="#185549">
+              <use href="#pine" transform="translate(415 146) scale(1.35 1.67)"/>
+              <use href="#pine" transform="translate(390 153) scale(.91 1.17)"/>
+              <path d="M332 165q71-34 108-36v36Z"/>
+            </g>
+            <path d="M155 165q54-30 110-25-29 8-45 25Z" fill="#6fb494"/>
+            <g fill="none" stroke="#487f70" stroke-width="1.8" stroke-linecap="round">
+              <path d="M256 79q6-1 9 4 1-6 8-8m3-7q4 0 6 3 2-4 6-5"/>
+            </g>
+            </g>
+          </svg>
+          <svg class="icon" aria-hidden="true"><use href="#scale"/></svg>
+          <span class="reading">
+            <span class="number">
+              <span id="measure" aria-hidden="true">0.0</span>
+              <input id="weight_kg" name="weight_kg" type="text" inputmode="decimal" enterkeyhint="next" placeholder="0.0" aria-label="Weight in kilograms">
+            </span>
+            <span class="unit">kg</span>
+          </span>
+        </label>
+        <label class="field">
+          <span class="bubble food"><svg class="icon" aria-hidden="true"><use href="#food"/></svg></span>
+          <span class="writing">
+            <textarea name="meals" rows="1" placeholder=" " aria-label="Food"></textarea>
+            <span class="caption">Food</span>
+          </span>
+          <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+        </label>
+        <label class="field">
+          <span class="bubble happy"><svg class="icon" aria-hidden="true"><use href="#happy"/></svg></span>
+          <span class="writing">
+            <textarea name="happy_thing" rows="1" placeholder=" " aria-label="Happy"></textarea>
+            <span class="caption">Happy</span>
+          </span>
+          <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+        </label>
+        <label class="field">
+          <span class="bubble learn"><svg class="icon" aria-hidden="true"><use href="#learn"/></svg></span>
+          <span class="writing">
+            <textarea name="learning" rows="1" placeholder=" " aria-label="Learned"></textarea>
+            <span class="caption">Learned</span>
+          </span>
+          <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
+        </label>
+      </div>
+      <button type="submit" class="primary" id="save">
+        <svg class="icon" aria-hidden="true"><use href="#check"/></svg>
+        <span id="save-text" aria-live="polite">Save</span>
+      </button>
+      <p role="alert" class="notice" id="notice"></p>
+    </form>
+    <section aria-labelledby="heading">
+      <div class="section-heading">
+        <h2 id="heading">History</h2>
+        <button class="round" id="refresh" aria-label="Refresh" hidden>
+          <svg class="icon" aria-hidden="true"><use href="#refresh-icon"/></svg>
+        </button>
+      </div>
+      <div id="history" class="panel"></div>
+    </section>
+  </main>
+  <dialog id="connection" aria-labelledby="dialog-heading">
+    <form id="connect-form" autocomplete="off">
+      <div class="dialog-title">
+        <h2 id="dialog-heading">Google Sheet</h2>
+        <button type="button" class="round" id="dismiss" aria-label="Close">
+          <svg class="icon" aria-hidden="true"><use href="#close"/></svg>
+        </button>
+      </div>
+      <label>Apps Script URL
+        <input id="url" type="url" inputmode="url" required autocapitalize="off" spellcheck="false"
+          placeholder="https://script.google.com/…/exec" autofocus>
+      </label>
+      <p class="notice" role="alert" id="link-error"></p>
+      <button class="primary" type="submit" id="connect">Save</button>
+      <button type="button" id="disconnect" hidden>Disconnect</button>
+    </form>
+  </dialog>
+  <script>
+    'use strict';
+    const $ = id => document.getElementById(id);
+    const form = $('tracker');
+    const fields = ['weight_kg', 'meals', 'happy_thing', 'learning'];
+    const storageKey = 'daily:script:' + location.pathname.replace(/index\.html$/, '');
+    const drafts = new Map();
+    let endpoint = '', day = localDate(), baseline = {}, entries = [];
+    let read, connecting, timer, saving = false, lastSync = 0;
+    try { endpoint = checkedURL(localStorage.getItem(storageKey) || ''); } catch {}
+
+    function localDate() {
+      const now = new Date();
+      const two = n => String(n).padStart(2, '0');
+      return [now.getFullYear(), two(now.getMonth() + 1), two(now.getDate())].join('-');
+    }
+
+    function displayDate(value, weekday = false) {
+      if (value === localDate()) return 'Today';
+      const options = { month: 'short', day: 'numeric' };
+      if (value.slice(0, 4) !== localDate().slice(0, 4)) options.year = 'numeric';
+      else if (weekday) options.weekday = 'short';
+      return new Date(value + 'T12:00:00').toLocaleDateString('en-US', options);
+    }
+
+    function checkedURL(value) {
+      const url = value.trim().replace(/\/$/, '');
+      return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url) ? url : '';
+    }
+
+    function resizeFields() {
+      $('measure').textContent = $('weight_kg').value || '0.0';
+      for (const area of form.querySelectorAll('textarea')) {
+        area.style.height = 'auto';
+        area.style.height = area.scrollHeight + 'px';
+      }
+    }
+
+    function feedback(text = 'Save', message = '') {
+      clearTimeout(timer);
+      $('save-text').textContent = text;
+      $('notice').textContent = message;
+      if (text !== 'Save' && text !== 'Saving…') {
+        timer = setTimeout(() => { $('save-text').textContent = 'Save'; }, 2200);
+      }
+    }
+
+    // Preserve edits made while a read was in flight. Never post stale, untouched fields.
+    function edits() {
+      const changes = {};
+      for (const key of fields) {
+        const value = form.elements[key].value;
+        if (value !== baseline[key]) changes[key] = value;
+      }
+      return changes;
+    }
+
+    function fill(entry, changes = {}) {
+      for (const key of fields) {
+        baseline[key] = String(entry?.[key] ?? '');
+        const value = changes[key] ?? baseline[key];
+        if (form.elements[key].value !== value) form.elements[key].value = value;
+      }
+      resizeFields();
+    }
+
+    function icon(id, style = '') {
+      const ns = 'http://www.w3.org/2000/svg';
+      const svg = document.createElementNS(ns, 'svg');
+      svg.setAttribute('class', 'icon ' + style);
+      svg.setAttribute('aria-hidden', 'true');
+      const use = document.createElementNS(ns, 'use');
+      use.setAttribute('href', '#' + id);
+      svg.append(use);
+      return svg;
+    }
+
+    function showHistory(empty = 'No entries') {
+      const list = $('history');
+      list.replaceChildren();
+      $('settings').classList.toggle('pending', !endpoint);
+      $('refresh').hidden = !endpoint;
+      if (!endpoint || !entries.length) {
+        const row = document.createElement(endpoint ? 'p' : 'button');
+        row.className = 'empty';
+        if (!endpoint) {
+          row.append(icon('sheet'), 'Connect Sheet', icon('right', 'arrow'));
+          row.onclick = openSettings;
+        } else row.textContent = empty;
+        list.append(row);
+        return;
+      }
+      for (const entry of entries) {
+        const row = document.createElement('button');
+        row.className = 'history-row';
+        if (entry.date === day) row.setAttribute('aria-current', 'date');
+        const name = document.createElement('span');
+        name.textContent = displayDate(entry.date, true);
+        const weight = document.createElement('span');
+        weight.textContent = entry.weight_kg ?? '—';
+        if (entry.weight_kg != null) {
+          const unit = document.createElement('small');
+          unit.textContent = ' kg';
+          weight.append(unit);
+        }
+        const markers = document.createElement('span');
+        markers.className = 'markers';
+        const recorded = [];
+        for (const [key, symbol, label] of [['meals','food','Food'],['happy_thing','happy','Happy'],['learning','learn','Learned']]) {
+          markers.append(icon(symbol, entry[key] ? symbol : 'blank'));
+          if (entry[key]) recorded.push(label);
+        }
+        row.setAttribute('aria-label', [entry.date, weight.textContent, ...recorded].join(', '));
+        row.append(name, weight, markers, icon('right'));
+        row.onclick = () => {
+          if (saving) return;
+          selectDay(entry.date);
+          window.scrollTo(0, 0);
+        };
+        list.append(row);
+      }
+    }
+
+    async function request(url, controller, payload) {
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      try {
+        const options = { signal: controller.signal, credentials: 'omit', redirect: 'follow' };
+        if (payload) {
+          options.method = 'POST';
+          options.headers = { 'Content-Type': 'text/plain;charset=utf-8' };
+          options.body = JSON.stringify(payload);
+        } else {
+          url += '?date=' + encodeURIComponent(day);
+          options.cache = 'no-store';
+        }
+        const response = await fetch(url, options);
+        if (!response.ok) throw new Error();
+        const data = await response.json();
+        if (data.status === 'error') throw new Error(data.message || 'Check Apps Script.');
+        if (data.status !== 'ok' || (payload ? data.entry?.date !== payload.date : !Array.isArray(data.entries))) {
+          throw new Error();
+        }
+        return data;
+      } catch (err) {
+        if (err.name === 'Error' && err.message) throw err;
+        throw new Error(payload ? 'Save unconfirmed. Refresh to check.' : 'Check your connection and /exec URL.');
+      } finally {
+        clearTimeout(timeout);
+      }
+    }
+
+    function applyData(data, changes) {
+      entries = data.entries;
+      lastSync = Date.now();
+      $('avg').textContent = (data.avg_7d_kg == null ? '—' : data.avg_7d_kg.toFixed(1)) + ' kg';
+      fill(data.entry ?? entries.find(item => item.date === day), changes);
+      showHistory();
+    }
+
+    function cancelRead() {
+      read?.abort();
+      read = null;
+      $('refresh').disabled = false;
+    }
+
+    async function refresh() {
+      if (!endpoint || saving || connecting) return;
+      cancelRead();
+      const controller = read = new AbortController();
+      $('refresh').disabled = true;
+      $('notice').textContent = '';
+      try {
+        const data = await request(endpoint, controller);
+        if (controller === read) applyData(data, edits());
+      } catch (err) {
+        if (controller === read) {
+          $('notice').textContent = err.message;
+          showHistory('Unavailable');
+        }
+      } finally {
+        if (controller === read) cancelRead();
+      }
+    }
+
+    function selectDay(value) {
+      if (value !== day) {
+        const changes = edits();
+        if (Object.keys(changes).length) drafts.set(day, changes);
+        else drafts.delete(day);
+      }
+      const draft = value === day ? edits() : drafts.get(value);
+      day = $('date').value = value;
+      $('day-name').textContent = displayDate(day);
+      $('date').parentElement.classList.toggle('past', day !== localDate());
+      feedback();
+      fill(entries.find(item => item.date === day), draft);
+      showHistory('Loading…');
+      refresh();
+    }
+
+    function busy(value) {
+      saving = value;
+      for (const item of form.querySelectorAll('input,textarea')) item.readOnly = value;
+      for (const id of ['save', 'settings', 'date', 'refresh']) $(id).disabled = value;
+    }
+
+    form.onsubmit = async event => {
+      event.preventDefault();
+      if (saving) return;
+      if (!endpoint) return openSettings();
+      const payload = { date: day };
+      for (const [key, value] of Object.entries(edits())) {
+        const text = value.trim();
+        if (!text) continue;
+        if (key === 'weight_kg') {
+          const kg = Number(text.replace(',', '.'));
+          if (!/^\d+(?:[.,]\d+)?$/.test(text) || !Number.isFinite(kg) || kg <= 0) {
+            feedback('Save', 'Enter a positive weight in kg.');
+            $('weight_kg').focus();
+            return;
+          }
+          payload[key] = kg;
+        } else payload[key] = text;
+      }
+      if (Object.keys(payload).length === 1) {
+        fill(baseline);
+        return feedback('No changes');
+      }
+      cancelRead();
+      busy(true);
+      feedback('Saving…');
+      try {
+        const data = await request(endpoint, new AbortController(), payload);
+        drafts.delete(day);
+        fill(data.entry);
+        feedback('Saved');
+      } catch (err) {
+        feedback('Retry', err.message);
+        return;
+      } finally {
+        busy(false);
+      }
+      refresh();
+    };
+
+    function openSettings() {
+      if (saving) return;
+      $('url').value = endpoint;
+      $('link-error').textContent = '';
+      $('disconnect').hidden = !endpoint;
+      $('connection').showModal();
+    }
+
+    function finishConnection() {
+      connecting?.abort();
+      connecting = null;
+      $('connect').disabled = $('url').readOnly = false;
+      $('connect').textContent = 'Save';
+    }
+
+    $('connect-form').onsubmit = async event => {
+      event.preventDefault();
+      const url = checkedURL($('url').value);
+      if (!url) {
+        $('link-error').textContent = 'Paste the Apps Script /exec URL.';
+        return;
+      }
+      cancelRead();
+      const controller = connecting = new AbortController();
+      $('link-error').textContent = '';
+      $('connect').textContent = 'Checking…';
+      $('connect').disabled = $('url').readOnly = true;
+      try {
+        const data = await request(url, controller);
+        if (connecting !== controller) return;
+        const replacing = endpoint && url !== endpoint;
+        if (replacing) drafts.clear();
+        endpoint = url;
+        applyData(data, replacing ? {} : edits());
+        $('connection').close();
+        feedback();
+        try { localStorage.setItem(storageKey, url); }
+        catch { $('notice').textContent = 'Connected for this tab only.'; }
+      } catch (err) {
+        if (controller === connecting) $('link-error').textContent = err.message;
+      } finally {
+        if (controller === connecting) finishConnection();
+      }
+    };
+
+    $('disconnect').onclick = () => {
+      cancelRead();
+      finishConnection();
+      try { localStorage.removeItem(storageKey); } catch {}
+      endpoint = '';
+      drafts.clear();
+      entries = [];
+      $('avg').textContent = '— kg';
+      $('connection').close();
+      fill(null);
+      selectDay(localDate());
+    };
+    $('connection').onclose = () => { finishConnection(); $('url').value = ''; };
+    $('url').oninput = () => { $('link-error').textContent = ''; };
+    $('settings').onclick = openSettings;
+    $('dismiss').onclick = () => $('connection').close();
+    $('refresh').onclick = refresh;
+    $('date').onchange = () => selectDay($('date').value || day);
+    form.oninput = () => { resizeFields(); feedback(); };
+    $('weight_kg').onkeydown = event => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        form.elements.meals.focus();
+      }
+    };
+
+    // A pasted chat response can prefill several fields. Only Save writes to the sheet.
+    form.addEventListener('paste', event => {
+      const text = event.clipboardData?.getData('text/plain').trim();
+      if (!text?.startsWith('{') || saving) return;
+      let patch;
+      try { patch = JSON.parse(text); } catch { return; }
+      const keys = Object.keys(patch);
+      if (!keys.length || !keys.every(k => fields.includes(k))) return;
+      if (!keys.every(k => k === 'weight_kg' ? Number.isFinite(patch[k]) && patch[k] > 0 : typeof patch[k] === 'string')) return;
+      event.preventDefault();
+      for (const key of keys) {
+        if (String(patch[key]).trim()) form.elements[key].value = patch[key];
+      }
+      resizeFields();
+      feedback();
+    });
+
+    window.addEventListener('resize', resizeFields);
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden || saving || read || $('connection').open) return;
+      if ($('day-name').textContent === 'Today' && day !== localDate()) selectDay(localDate());
+      else if (Date.now() - lastSync > 15000) refresh();
+    });
+    fill(null);
+    selectDay(day);
+  </script>
+</body>
+</html>
