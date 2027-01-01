@@ -173,6 +173,80 @@
       #refresh:disabled .icon { animation: spin 1s linear infinite; }
       @keyframes spin { to { transform: rotate(360deg); } }
     }
+    /* Daily energy and the two activity logs */
+    :root { --intake: #d26a2e; --active: #13806b; }
+    @media (prefers-color-scheme: dark) {
+      :root { --intake: #ffad72; --active: #7adbb7; }
+    }
+    .move { color: var(--accent); background: var(--pill); }
+    .metrics { display: grid; grid-template-columns: 1.1fr 1.1fr 1fr; margin: 0 var(--gutter);
+      padding: 16px 0; border-bottom: 1px solid var(--line); }
+    .metrics label { display: block; min-width: 0; font-size: .76rem; font-weight: 550; color: var(--muted); cursor: text; }
+    .metrics label + label { padding-left: clamp(8px,3vw,22px); border-left: 1px solid var(--line); }
+    .metric-value { display: flex; gap: 4px; align-items: baseline; }
+    .metrics input { width: 100%; max-width: 4.3ch; font-size: clamp(1.13rem,5.7vw,1.6rem); font-weight: 700; letter-spacing: -.045em;
+      line-height: 1.4; color: var(--ink); font-variant-numeric: tabular-nums; }
+    .metrics input:focus { outline: 0; box-shadow: 0 2px var(--accent); }
+    .metrics input::placeholder { color: var(--quiet); }
+    .metrics input[name=active_minutes] { max-width: 3.3ch; }
+    @supports (field-sizing: content) {
+      .metrics input { field-sizing: content; width: auto; padding-right: .06em; }
+    }
+    .metrics small { font-size: .72rem; font-weight: 450; }
+    .dot::before { content: ""; display: inline-block; width: 8px; height: 8px; margin-right: 6px; border-radius: 50%; background: var(--intake); }
+    .dot.burn::before { background: var(--active); }
+    .field { min-height: 66px; padding-block: 10px; gap: 12px; }
+    .field .writing { cursor: text; }
+    .field button { width: 44px; height: 44px; margin-right: -6px; border-radius: 15px; flex: none; color: var(--accent); }
+    .field button .icon { width: 31px; height: 31px; padding: 5px; border-radius: 50%; background: var(--pill); }
+    .field button:hover .icon { background: var(--button); color: var(--button-text); }
+    .field .bubble { width: 38px; height: 38px; }
+    .field .bubble .icon { width: 21px; height: 21px; }
+    .log { cursor: default; }
+    .log textarea:not(:focus) { max-height: 69px; }
+    .log textarea:focus { max-height: 195px; }
+    .log .caption { font-weight: 600; }
+    .log textarea:not(:placeholder-shown) { font-size: .95rem; }
+    .quest { background: var(--pill); color: var(--pill-text); padding: 12px 16px; display: flex; gap: 10px;
+      font-size: .89rem; align-items: center; margin-top: 14px; border-radius: 16px; }
+    .quest .icon { width: 20px; height: 20px; }
+    .quest b { font-size: .83rem; }
+    .quest span { font-weight: 500; }
+    .quest b + span { margin-left: auto; }
+    .trend-card { padding: 14px var(--gutter) 10px; margin-top: 15px; border-radius: 20px; }
+    .trend-head, .chart-key { display: flex; align-items: center; }
+    .trend-head h2 { font-size: 1.05rem; margin-right: auto; }
+    .trend-head h2 small { color: var(--muted); font-weight: 450; font-size: .76rem; letter-spacing: 0; }
+    .period { min-width: 45px; min-height: 42px; position: relative; font-size: .85rem; font-weight: 600; color: var(--muted); isolation: isolate; }
+    .period[aria-pressed=true] { color: var(--pill-text); }
+    .period[aria-pressed=true]::before { content: ""; position: absolute; inset: 5px 0; background: var(--pill); border-radius: 16px; z-index:-1; }
+    .chart-key { flex-wrap: wrap; gap: 6px 16px; font-size: .77rem; color: var(--muted); margin: 5px 0; }
+    .chart-key strong { color: var(--ink); }
+    #chart-date { margin-right: auto; font-weight: 600; }
+    #chart { display:block; width:100%; height: 155px; overflow: visible; }
+    #chart text { fill: var(--muted); font-size: 11px; }
+    #chart .day-hit { cursor: pointer; outline:none; }
+    #chart .day-hit:focus-visible { stroke: var(--accent); }
+    #chart-empty { text-align: center; font-size: .87rem; color: var(--muted); padding: 10px 0; }
+    .history-row .mini { display:block; margin-top: 3px; font-weight: normal; font-size: .72rem; }
+    .history-row .dot::before { width: 6px; height: 6px; margin-right: 3px; }
+    .mini .burn { margin-left: 8px; }
+    #add-form input { display:block; font-size: 1rem; font-weight: 400; width: 100%; height: 48px; background: var(--page);
+      border: 1px solid var(--line); border-radius: 12px; margin-top: 5px; padding: 0 12px; }
+    .add-numbers { display:flex; margin-top: 12px; gap: 12px; }
+    .add-numbers label { flex: 1; min-width: 0; }
+    #add-date { color: var(--muted); font-size: .86rem; font-weight: 500; }
+    #sync-status { font-size: .78rem; color: var(--muted); margin: 7px 0; text-align:center; }
+    #sync-status:empty { display:none; }
+    .legacy .v2 { display:none; }
+    @media (max-width: 350px) {
+      .metrics { margin-inline: 12px; }
+      .metrics label + label { padding-left: 7px; }
+      .metric-value { gap: 2px; }
+      .metrics small { font-size: .67rem; }
+      .chart-key { gap:5px 9px; }
+      .quest { padding-inline: 12px; gap: 7px; font-size: .82rem; }
+    }
   </style>
 </head>
 <body>
@@ -185,6 +259,8 @@
       <symbol viewBox="0 0 24 24" id="gear"><path d="m9.5 4 .65-2h3.7l.65 2 2.5 1.44 2.1-.42 1.9 3.3-1.44 1.57v3.92l1.44 1.57-1.9 3.3-2.1-.42-2.5 1.44-.65 2.3h-3.7l-.65-2.3L7 18.26l-2.1.42L3 15.38l1.44-1.57V9.89L3 8.32l1.9-3.3L7 5.44Z"/><circle cx="12" cy="12" r="3.45"/></symbol>
       <symbol viewBox="0 0 24 24" id="scale"><rect x="2.5" y="2.5" width="19" height="19" rx="5"/><path d="M6.6 8.4a8.6 8.6 0 0 1 10.8 0L15 12a5.4 5.4 0 0 0-6 0ZM12 10.8l1-2.4"/></symbol>
       <symbol viewBox="0 0 24 24" id="food"><path d="M3 3v5a4 4 0 0 0 8 0V3M7 3v18M20 14h-4V9c0-3 1.6-5 4-6v18"/></symbol>
+      <symbol viewBox="0 0 24 24" id="walk"><circle cx="14" cy="4" r="2"/><path d="m6 13 1-4 5-2 3 5 4 1M12 7l-2 7 5 3 1 5m-6-8-2 5-4 2"/></symbol>
+      <symbol viewBox="0 0 24 24" id="flag"><path d="M5 21V4c6-5 9 4 15 0v10c-6 4-9-5-15 0"/></symbol>
       <symbol viewBox="0 0 24 24" id="happy"><circle cx="12" cy="12" r="9.5"/><path d="M8 14a4.6 4.6 0 0 0 8 0M9 9.5v.6m6-.6v.6"/></symbol>
       <symbol viewBox="0 0 24 24" id="learn"><path d="M12 6C8.6 3.8 5.2 3.8 2 4.6v14c3.5-.9 6.6-.6 10 1.4 3.4-2 6.5-2.3 10-1.4v-14C18.7 3.8 15.6 3.8 12 6Zm0 0v14"/></symbol>
       <symbol viewBox="0 0 24 24" id="plus"><path d="M5 12h14M12 5v14"/></symbol>
@@ -260,14 +336,33 @@
             <span class="unit">kg</span>
           </span>
         </label>
-        <label class="field">
-          <span class="bubble food"><svg class="icon" aria-hidden="true"><use href="#food"/></svg></span>
-          <span class="writing">
-            <textarea name="meals" rows="1" placeholder=" " aria-label="Food"></textarea>
+        <div class="metrics v2" aria-label="Daily totals">
+          <label><span class="dot">Intake</span>
+            <span class="metric-value"><input name="calories_in" inputmode="numeric" aria-label="Total food calories for the day" placeholder="—"><small>kcal</small></span>
+          </label>
+          <label><span class="dot burn">Active</span>
+            <span class="metric-value"><input name="calories_burned" inputmode="numeric" aria-label="Total active calories burned for the day" placeholder="—"><small>kcal</small></span>
+          </label>
+          <label>Movement
+            <span class="metric-value"><input name="active_minutes" inputmode="numeric" aria-label="Total minutes moved for the day" placeholder="—"><small>min</small></span>
+          </label>
+        </div>
+        <div class="field log">
+          <label for="meals" class="bubble food"><svg class="icon" aria-hidden="true"><use href="#food"/></svg></label>
+          <label class="writing">
+            <textarea name="meals" id="meals" rows="1" placeholder=" " aria-label="Food"></textarea>
             <span class="caption">Food</span>
-          </span>
-          <svg class="icon" aria-hidden="true"><use href="#plus"/></svg>
-        </label>
+          </label>
+          <button class="v2" type="button" id="add-food" aria-haspopup="dialog" aria-label="Add food"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
+        <div class="field log v2">
+          <label for="movement" class="bubble move"><svg class="icon" aria-hidden="true"><use href="#walk"/></svg></label>
+          <label class="writing">
+            <textarea name="movement" id="movement" rows="1" placeholder=" " aria-label="Movement"></textarea>
+            <span class="caption">Move</span>
+          </label>
+          <button type="button" id="add-move" aria-haspopup="dialog" aria-label="Add movement"><svg class="icon" aria-hidden="true"><use href="#plus"/></svg></button>
+        </div>
         <label class="field">
           <span class="bubble happy"><svg class="icon" aria-hidden="true"><use href="#happy"/></svg></span>
           <span class="writing">
@@ -291,6 +386,25 @@
       </button>
       <p role="alert" class="notice" id="notice"></p>
     </form>
+    <p id="sync-status" role="status"></p>
+    <aside class="quest v2" id="quest" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#flag"/></svg>
+      <b>Quest</b><span id="tip"></span>
+    </aside>
+    <section class="panel trend-card v2" aria-labelledby="trend-title" id="trends" hidden>
+      <div class="trend-head">
+        <h2 id="trend-title">Calories <small>kcal</small></h2>
+        <button class="period" aria-pressed="true" data-days="7">7d</button>
+        <button class="period" aria-pressed="false" data-days="14">14d</button>
+      </div>
+      <div class="chart-key" aria-live="polite">
+        <span id="chart-date"></span>
+        <span class="dot">Intake <strong id="chart-in"></strong></span>
+        <span class="dot burn">Active <strong id="chart-out"></strong></span>
+      </div>
+      <svg id="chart" role="group" aria-label="Food and active calories by day"></svg>
+      <p id="chart-empty" hidden>No calories logged yet</p>
+    </section>
     <section aria-labelledby="heading">
       <div class="section-heading">
         <h2 id="heading">History</h2>
@@ -301,6 +415,23 @@
       <div id="history" class="panel"></div>
     </section>
   </main>
+  <dialog id="addition" aria-labelledby="add-title">
+    <form id="add-form" autocomplete="off">
+      <div class="dialog-title">
+        <h2 id="add-title">Add food</h2><span id="add-date"></span>
+        <button type="button" class="round" id="add-close" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#close"/></svg></button>
+      </div>
+      <label><span id="description-label">Meal &amp; portion</span>
+        <input id="item" type="text" required maxlength="1000" autofocus>
+      </label>
+      <div class="add-numbers">
+        <label id="duration">Minutes<input id="minutes" inputmode="numeric" placeholder="—"></label>
+        <label><span id="energy-label">Meal kcal</span><input id="kcal" inputmode="numeric" placeholder="—"></label>
+      </div>
+      <p class="notice" role="alert" id="add-error"></p>
+      <button class="primary" type="submit" id="add-submit">Add</button>
+    </form>
+  </dialog>
   <dialog id="connection" aria-labelledby="dialog-heading">
     <form id="connect-form" autocomplete="off">
       <div class="dialog-title">
@@ -322,7 +453,7 @@
     'use strict';
     const $ = id => document.getElementById(id);
     const form = $('tracker');
-    const fields = ['weight_kg', 'meals', 'happy_thing', 'learning'];
+    const fields = ['weight_kg', 'meals', 'happy_thing', 'learning', 'movement', 'calories_in', 'calories_burned', 'active_minutes'];
     const storageKey = 'daily:script:' + location.pathname.replace(/index\.html$/, '');
     const drafts = new Map();
     let endpoint = '', day = localDate(), baseline = {}, entries = [];
@@ -381,6 +512,7 @@
         const value = changes[key] ?? baseline[key];
         if (form.elements[key].value !== value) form.elements[key].value = value;
       }
+      rememberLog();
       resizeFields();
     }
 
@@ -394,6 +526,110 @@
       svg.append(use);
       return svg;
     }
+
+    // A small optional prompt based solely on logged minutes. No daily burn target.
+    const nudges = [
+      'Take a five-minute stroll.',
+      'Try a stretch break.',
+      'Walk for one song.',
+      'Take a short walk outside.',
+      'Move around for two minutes.',
+      'Try an easy warm-up.',
+      'Take a lap around the block.'
+    ];
+    let period = 7, inspected = '', sheetToday = localDate(), version = 0;
+    const count = n => n == null ? '—' : n.toLocaleString('en-US');
+    function showEnergy() {
+      const today = entries.find(item => item.date === sheetToday);
+      const minutes = today?.active_minutes;
+      $('quest').hidden = !endpoint || version !== 2 || day !== sheetToday || minutes >= 15 ||
+        (minutes == null && !!(today?.movement || today?.calories_burned));
+      $('tip').textContent = nudges[new Date(sheetToday + 'T12:00:00').getDay()];
+      $('trends').hidden = !endpoint || version !== 2;
+      drawChart();
+    }
+
+    function drawChart() {
+      if ($('trends').hidden) return;
+      const svg = $('chart');
+      const w = svg.parentElement.clientWidth - 2 * parseFloat(getComputedStyle(svg.parentElement).paddingLeft);
+      const bottom = 124, left = 38, spacing = (w - left - 11) / (period - 1);
+      const end = Date.parse(sheetToday + 'T00:00:00Z');
+      const days = Array.from({ length: period }, (_, i) => {
+        const date = new Date(end - (period - 1 - i) * 86400000).toISOString().slice(0, 10);
+        return entries.find(row => row.date === date) || {date};
+      });
+      const series = [['calories_in', 'var(--intake)'], ['calories_burned', 'var(--active)']];
+      const values = days.flatMap(row => series.map(([key]) => row[key])).filter(Number.isFinite);
+      svg.replaceChildren();
+      svg.style.display = values.length ? 'block' : 'none';
+      $('chart-empty').hidden = !!values.length;
+      const high = Math.max(0, ...values);
+      const step = high <= 400 ? 50 : high <= 1200 ? 200 : 500;
+      const top = Math.max(1, Math.ceil(high / (2 * step))) * 2 * step;
+      const x = i => left + i * spacing;
+      const y = n => bottom - (bottom - 14) * (n / top);
+      svg.setAttribute('viewBox', '0 0 ' + w + ' 155');
+      function node(tag, attrs, parent = svg) {
+        const el = document.createElementNS(svg.namespaceURI, tag);
+        for (const [k, v] of Object.entries(attrs)) el.setAttribute(k, v);
+        parent.append(el);
+        return el;
+      }
+      const defs = node('defs', {});
+      for (const value of [0, top / 2, top]) {
+        node('line', { x1: left, x2: w-6, y1: y(value), y2: y(value), stroke:'var(--line)', 'stroke-dasharray': '3 4' });
+        node('text', { x: left - 8, y: y(value) + 4, 'text-anchor':'end' }).textContent = value;
+      }
+      const marker = node('line', { y1: 6, y2: bottom, stroke:'var(--quiet)', 'stroke-dasharray':'2 3' });
+      function inspect(i) {
+        const row = days[i];
+        inspected = row.date;
+        marker.setAttribute('x1', x(i));
+        marker.setAttribute('x2', x(i));
+        $('chart-date').textContent = row.date === localDate() ? 'Today' :
+          new Date(row.date + 'T12:00:00').toLocaleDateString('en-US', {month:'short',day:'numeric'});
+        $('chart-in').textContent = count(row.calories_in);
+        $('chart-out').textContent = count(row.calories_burned);
+      }
+      const selected = days.findIndex(row => row.date === (inspected || day));
+      inspect(selected < 0 ? period - 1 : selected);
+      for (const [key, color] of series) {
+        const gradient = node('linearGradient', {id: key, x1:'0', y1:'0', x2:'0', y2:'1'}, defs);
+        node('stop', { offset:'0%', 'stop-color':color, 'stop-opacity':.16 }, gradient);
+        node('stop', { offset:'100%', 'stop-color':color, 'stop-opacity':.01 }, gradient);
+        let segment = [];
+        // Break the line at unlogged days. A recorded zero belongs on the baseline.
+        days.forEach((row, i) => {
+          if (!Number.isFinite(row[key])) return;
+          segment.push([x(i), y(row[key])]);
+          if (Number.isFinite(days[i+1]?.[key])) return;
+          const path = 'M' + segment.map(point => point.join(' ')).join(' L');
+          const first = segment[0][0];
+          node('path', { d: path + ' V' + bottom + ' H' + first + ' Z', fill:'url(#' + key + ')' });
+          node('path', { d:path, fill:'none', stroke:color, 'stroke-linejoin':'round', 'stroke-width':2.4 });
+          for (const [cx,cy] of segment) node('circle', {cx,cy,r:period === 7 ? 4 : 3.3, fill:color, stroke:'var(--paper)', 'stroke-width':1.5});
+          segment = [];
+        });
+      }
+      days.forEach((row, i) => {
+        if (period === 7 || i % 2 === 1) {
+          const d = new Date(row.date + 'T12:00:00');
+          const label = period === 7 ? d.toLocaleDateString('en-US', {weekday:'short'}).slice(0,2) : d.getDate();
+          node('text', { x:x(i), y:146, 'text-anchor':'middle' }).textContent = label;
+        }
+        const hit = node('rect', { x:x(i)-spacing/2, y:2, width:spacing, height:150, fill:'transparent', class:'day-hit',
+          role:'button', tabindex:0, 'aria-label':row.date + ', intake ' + count(row.calories_in) + ', active ' + count(row.calories_burned) });
+        hit.onclick = hit.onfocus = () => inspect(i);
+        hit.onkeydown = event => { if (['Enter',' '].includes(event.key)) { event.preventDefault(); inspect(i); } };
+      });
+    }
+    for (const btn of document.querySelectorAll('.period')) btn.onclick = () => {
+      period = Number(btn.dataset.days);
+      for (const b of document.querySelectorAll('.period')) b.setAttribute('aria-pressed', String(b === btn));
+      inspected = '';
+      drawChart();
+    };
 
     function showHistory(empty = 'No entries') {
       const list = $('history');
@@ -416,6 +652,17 @@
         if (entry.date === day) row.setAttribute('aria-current', 'date');
         const name = document.createElement('span');
         name.textContent = displayDate(entry.date, true);
+        if (entry.calories_in != null || entry.calories_burned != null) {
+          const summary = document.createElement('small');
+          summary.className = 'mini';
+          for (const [key, style] of [['calories_in','dot'],['calories_burned','dot burn']]) {
+            const value = document.createElement('span');
+            value.className = style;
+            value.textContent = count(entry[key]);
+            summary.append(value);
+          }
+          name.append(summary);
+        }
         const weight = document.createElement('span');
         weight.textContent = entry.weight_kg ?? '—';
         if (entry.weight_kg != null) {
@@ -430,7 +677,7 @@
           markers.append(icon(symbol, entry[key] ? symbol : 'blank'));
           if (entry[key]) recorded.push(label);
         }
-        row.setAttribute('aria-label', [entry.date, weight.textContent, ...recorded].join(', '));
+        row.setAttribute('aria-label', [entry.date, weight.textContent, 'Intake ' + count(entry.calories_in), 'Active ' + count(entry.calories_burned), ...recorded].join(', '));
         row.append(name, weight, markers, icon('right'));
         row.onclick = () => {
           if (saving) return;
@@ -473,8 +720,21 @@
       entries = data.entries;
       lastSync = Date.now();
       $('avg').textContent = (data.avg_7d_kg == null ? '—' : data.avg_7d_kg.toFixed(1)) + ' kg';
-      fill(data.entry ?? entries.find(item => item.date === day), changes);
+      sheetToday = data.today || localDate();
+      version = data.version || 1;
+      document.body.classList.toggle('legacy', version !== 2);
+      const entry = data.entry ?? entries.find(item => item.date === day);
+      stamp = entry?.updated_at || '';
+      if (!hasLog(changes)) logStamp = undefined;
+      fill(entry, changes);
       showHistory();
+      showEnergy();
+      syncMessage();
+    }
+
+    function syncMessage() {
+      $('sync-status').textContent = version === 1 ? 'Update Code.gs and redeploy for calorie tracking.' :
+        logStamp != null && stamp !== logStamp ? 'This day changed. Tap refresh to review.' : '';
     }
 
     function cancelRead() {
@@ -505,23 +765,28 @@
     function selectDay(value) {
       if (value !== day) {
         const changes = edits();
-        if (Object.keys(changes).length) drafts.set(day, changes);
+        if (Object.keys(changes).length) drafts.set(day, { changes, logStamp });
         else drafts.delete(day);
       }
-      const draft = value === day ? edits() : drafts.get(value);
+      const draft = value === day ? edits() : drafts.get(value)?.changes;
+      if (value !== day) logStamp = drafts.get(value)?.logStamp;
+      stamp = entries.find(item => item.date === value)?.updated_at || '';
+      inspected = '';
       day = $('date').value = value;
       $('day-name').textContent = displayDate(day);
       $('date').parentElement.classList.toggle('past', day !== localDate());
       feedback();
       fill(entries.find(item => item.date === day), draft);
       showHistory('Loading…');
+      showEnergy();
+      syncMessage();
       refresh();
     }
 
     function busy(value) {
       saving = value;
       for (const item of form.querySelectorAll('input,textarea')) item.readOnly = value;
-      for (const id of ['save', 'settings', 'date', 'refresh']) $(id).disabled = value;
+      for (const id of ['save', 'settings', 'date', 'refresh','add-food','add-move']) $(id).disabled = value;
     }
 
     form.onsubmit = async event => {
@@ -540,9 +805,23 @@
             return;
           }
           payload[key] = kg;
+        } else if (totalKeys.includes(key)) {
+          if (!/^\d+$/.test(text) || !whole(Number(text))) {
+            feedback('Save', 'Use whole numbers for kcal and minutes.');
+            form.elements[key].focus();
+            return;
+          }
+          payload[key] = Number(text);
         } else payload[key] = text;
       }
+      if (hasLog(payload)) {
+        if (version === 2) payload.expected_updated_at = logStamp ?? stamp;
+        else if (version !== 1 || Object.keys(payload).some(key => key === 'movement' || totalKeys.includes(key))) {
+          return feedback('Save', 'Connect the updated Sheet first.');
+        }
+      }
       if (Object.keys(payload).length === 1) {
+        logStamp = undefined;
         fill(baseline);
         return feedback('No changes');
       }
@@ -551,8 +830,8 @@
       feedback('Saving…');
       try {
         const data = await request(endpoint, new AbortController(), payload);
-        drafts.delete(day);
-        fill(data.entry);
+        if (version === 2 && !('calories_in' in data.entry)) throw new Error('Check your Apps Script deployment.');
+        acceptSaved(data.entry);
         feedback('Saved');
       } catch (err) {
         feedback('Retry', err.message);
@@ -594,7 +873,8 @@
         const data = await request(url, controller);
         if (connecting !== controller) return;
         const replacing = endpoint && url !== endpoint;
-        if (replacing) drafts.clear();
+        if (replacing) { drafts.clear(); retry = null; logStamp = undefined; }
+        if (!endpoint && hasLog(edits()) && !data.entry) logStamp = '';
         endpoint = url;
         applyData(data, replacing ? {} : edits());
         $('connection').close();
@@ -613,6 +893,10 @@
       finishConnection();
       try { localStorage.removeItem(storageKey); } catch {}
       endpoint = '';
+      retry = null;
+      version = 0;
+      logStamp = undefined;
+      document.body.classList.remove('legacy');
       drafts.clear();
       entries = [];
       $('avg').textContent = '— kg';
@@ -624,9 +908,19 @@
     $('url').oninput = () => { $('link-error').textContent = ''; };
     $('settings').onclick = openSettings;
     $('dismiss').onclick = () => $('connection').close();
-    $('refresh').onclick = refresh;
+    $('refresh').onclick = async () => {
+      await refresh();
+      if (logStamp != null && stamp !== logStamp && hasLog(edits()) &&
+          confirm('The Sheet changed. Reload food, movement and totals? Your unsaved edits to those fields will be discarded.')) {
+        for (const key of logKeys) form.elements[key].value = baseline[key];
+        logStamp = undefined;
+        rememberLog();
+        resizeFields();
+        syncMessage();
+      }
+    };
     $('date').onchange = () => selectDay($('date').value || day);
-    form.oninput = () => { resizeFields(); feedback(); };
+    form.oninput = handleEdit;
     $('weight_kg').onkeydown = event => {
       if (event.key === 'Enter') {
         event.preventDefault();
@@ -634,29 +928,171 @@
       }
     };
 
-    // A pasted chat response can prefill several fields. Only Save writes to the sheet.
+    // The + buttons add just one item. Tapping a daily log or its totals edits the whole day.
+    const totalKeys = ['calories_in', 'calories_burned', 'active_minutes'];
+    const logKeys = ['meals', 'movement', ...totalKeys];
+    const hasLog = changes => logKeys.some(key => key in changes);
+    let stamp = '', logStamp, moving = false, retry = null;
+    const whole = n => Number.isSafeInteger(n) && n >= 0;
+
+    function openItem(activity) {
+      if (saving) return;
+      if (!endpoint) return openSettings();
+      if (version !== 2) return feedback('Save', 'Wait for the updated Sheet to connect.');
+      if (hasLog(edits())) return feedback('Save', 'Save your daily log edits first.');
+      moving = activity;
+      $('add-form').reset();
+      $('add-title').textContent = moving ? 'Add movement' : 'Add food';
+      $('add-date').textContent = displayDate(day);
+      $('description-label').textContent = moving ? 'Activity & pace' : 'Meal & portion';
+      $('energy-label').textContent = moving ? 'Active kcal' : 'Meal kcal';
+      $('item').placeholder = moving ? 'Brisk walk' : 'Two eggs';
+      $('duration').hidden = !moving;
+      $('add-submit').textContent = 'Add';
+      $('add-error').textContent = '';
+      $('addition').showModal();
+    }
+    $('add-food').onclick = () => openItem(false);
+    $('add-move').onclick = () => openItem(true);
+    $('add-close').onclick = () => $('addition').close();
+    $('addition').oncancel = event => { if (saving) event.preventDefault(); };
+    $('add-form').onsubmit = async event => {
+      event.preventDefault();
+      if (saving) return;
+      const item = {text: $('item').value.trim()};
+      const message = $('add-error');
+      if (!item.text) { message.textContent = 'Add a description.'; return; }
+      for (const key of moving ? ['minutes','kcal'] : ['kcal']) {
+        const raw = $(key).value.trim();
+        if (!raw) continue;
+        if (!/^\d+$/.test(raw) || !whole(Number(raw))) {
+          message.textContent = 'Use whole numbers for kcal and minutes.';
+          return;
+        }
+        item[key] = Number(raw);
+      }
+      const payload = { date: day, [moving ? 'add_activity' : 'add_meal']: item };
+      const signature = JSON.stringify(payload);
+      if (retry?.signature !== signature) retry = { signature, id: crypto.randomUUID() };
+      payload.request_id = retry.id;
+      cancelRead();
+      busy(true);
+      for (const el of $('add-form').elements) el.disabled = true;
+      $('add-submit').textContent = 'Adding…';
+      message.textContent = '';
+      try {
+        const data = await request(endpoint, new AbortController(), payload);
+        if (!('calories_in' in data.entry)) throw new Error('Update Code.gs and redeploy.');
+        retry = null;
+        acceptSaved(data.entry, edits());
+        $('addition').close();
+        feedback('Saved');
+      } catch (err) {
+        message.textContent = err.message;
+        $('add-submit').textContent = 'Retry';
+        return;
+      } finally {
+        busy(false);
+        for (const el of $('add-form').elements) el.disabled = false;
+      }
+      refresh();
+    };
+
+    function acceptSaved(entry, changes = {}) {
+      drafts.delete(day);
+      logStamp = undefined;
+      stamp = entry.updated_at;
+      const age = (Date.parse(sheetToday) - Date.parse(entry.date)) / 86400000;
+      if (age >= 0 && age < 14) {
+        entries = [entry, ...entries.filter(e => e.date !== day)].sort((a,b) => b.date.localeCompare(a.date));
+      }
+      fill(entry, changes);
+      showHistory();
+      showEnergy();
+    }
+
+    // Editing a bracketed item adjusts the total by its difference. Untagged legacy
+    // calories and minutes stay intact, and the user can always amend a daily total.
+    function adjustTags(key, oldText, text) {
+      function adjust(total, unit) {
+        const sum = value => Array.from(value.matchAll(/\[(\d+) (kcal|min)\]/gi))
+          .reduce((n, m) => n + (m[2].toLowerCase() === unit ? Number(m[1]) : 0), 0);
+        const delta = sum(text) - sum(oldText);
+        const el = form.elements[total];
+        if (delta && whole(Number(el.value))) el.value = Math.max(0, Number(el.value) + delta);
+      }
+      adjust(key === 'meals' ? 'calories_in' : 'calories_burned', 'kcal');
+      if (key === 'movement') adjust('active_minutes', 'min');
+    }
+    const previousLog = {};
+    function rememberLog() {
+      for (const key of ['meals', 'movement']) previousLog[key] = form.elements[key].value;
+    }
+    function handleEdit(event) {
+      const el = event.target;
+      if (el.name === 'meals' || el.name === 'movement') {
+        const value = el.value.trim() || baseline[el.name];
+        adjustTags(el.name, previousLog[el.name], value);
+        previousLog[el.name] = value;
+      }
+      if (logKeys.includes(el.name)) logStamp = hasLog(edits()) ? logStamp ?? stamp : undefined;
+      resizeFields();
+      feedback();
+    }
+
+    // An AI reply pasted into the form is a draft. No writes until Save.
     form.addEventListener('paste', event => {
       const text = event.clipboardData?.getData('text/plain').trim();
       if (!text?.startsWith('{') || saving) return;
       let patch;
       try { patch = JSON.parse(text); } catch { return; }
       const keys = Object.keys(patch);
-      if (!keys.length || !keys.every(k => fields.includes(k))) return;
-      if (!keys.every(k => k === 'weight_kg' ? Number.isFinite(patch[k]) && patch[k] > 0 : typeof patch[k] === 'string')) return;
+      if (!keys.some(key => fields.includes(key) || ['add_meal','add_activity'].includes(key))) return;
       event.preventDefault();
-      for (const key of keys) {
-        if (String(patch[key]).trim()) form.elements[key].value = patch[key];
+      const invalid = () => feedback('Save', 'Check the copied log and selected date.');
+      if (patch.date && patch.date !== day) return invalid();
+      if ((hasLog(patch) || patch.add_meal || patch.add_activity) && version !== 2) {
+        return feedback('Save', 'Connect the updated Sheet before pasting.');
       }
+      for (const key of keys) {
+        if (['add_meal','add_activity','date','request_id'].includes(key)) continue;
+        if (!fields.includes(key)) return invalid();
+        const n = patch[key];
+        if (totalKeys.includes(key) ? !whole(n) : key === 'weight_kg' ? !(Number.isFinite(n) && n>0) : typeof n !== 'string') return invalid();
+      }
+      for (const key of ['add_meal','add_activity']) {
+        if (!(key in patch)) continue;
+        const item = patch[key], move = key === 'add_activity';
+        const log = move ? 'movement' : 'meals', total = move ? 'calories_burned' : 'calories_in';
+        if (typeof item?.text !== 'string' || !item.text.trim() || log in patch || total in patch ||
+            (move && 'active_minutes' in patch)) return invalid();
+        let line = item.text.trim();
+        const parts = move ? [['minutes','active_minutes','min'],['kcal',total,'kcal']] : [['kcal',total,'kcal']];
+        for (const [prop, field, unit] of parts) {
+          if (!(prop in item)) continue;
+          if (!whole(item[prop])) return invalid();
+          line += ' [' + item[prop] + ' ' + unit + ']';
+          patch[field] = Number(form.elements[field].value) + item[prop];
+        }
+        patch[log] = [form.elements[log].value.trim() || baseline[log], line].filter(Boolean).join('\n');
+      }
+      for (const key of fields) {
+        if (key in patch && String(patch[key]).trim()) form.elements[key].value = patch[key];
+      }
+      if (hasLog(patch)) logStamp = logStamp ?? stamp;
+      rememberLog();
       resizeFields();
       feedback();
     });
 
-    window.addEventListener('resize', resizeFields);
-    document.addEventListener('visibilitychange', () => {
-      if (document.hidden || saving || read || $('connection').open) return;
+    window.addEventListener('resize', () => { resizeFields(); drawChart(); });
+    function syncVisible() {
+      if (document.hidden || saving || read || document.querySelector('dialog[open]')) return;
       if ($('day-name').textContent === 'Today' && day !== localDate()) selectDay(localDate());
-      else if (Date.now() - lastSync > 15000) refresh();
-    });
+      else if (endpoint && Date.now() - lastSync > 15000 && !hasLog(edits()) && !$('notice').textContent) refresh();
+    }
+    document.addEventListener('visibilitychange', syncVisible);
+    window.setInterval(syncVisible, 60000);
     fill(null);
     selectDay(day);
   </script>
